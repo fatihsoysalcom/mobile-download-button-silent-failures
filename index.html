@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download Button Demo</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; line-height: 1.6; }
+        button { padding: 10px 15px; margin: 10px 0; cursor: pointer; display: block; }
+        .explanation { background-color: #f0f0f0; padding: 10px; border-left: 4px solid #ccc; margin-bottom: 15px; }
+        .success { color: green; }
+        .failure { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Mobile Download Button Demo</h1>
+    <p>This example demonstrates common issues and solutions for download buttons, especially on mobile browsers.</p>
+
+    <div class="explanation">
+        <p><strong>Scenario 1: Delayed Download (Expected to Fail/Be Blocked)</strong></p>
+        <p>Browsers often block downloads not directly initiated by a user gesture. Clicking this button will attempt to trigger a download after a short delay, which typically results in a <span class="failure">silent failure</span> or a block, especially on mobile.</p>
+        <button id="delayedDownloadBtn">Attempt Delayed Download</button>
+        <p><em>Check your browser's console for potential warnings/errors after clicking.</em></p>
+    </div>
+
+    <div class="explanation">
+        <p><strong>Scenario 2: Direct Download (HTML `download` attribute)</strong></p>
+        <p>This is the simplest and most reliable method for direct file downloads. The download is initiated immediately upon user click, satisfying browser security policies.</p>
+        <a href="data:text/plain;charset=utf-8,Hello%2C%20this%20is%20a%20text%20file%20downloaded%20via%20HTML%20%60download%60%20attribute." download="simple_html_download.txt">
+            <button>Download Text File (HTML `download` attribute)</button>
+        </a>
+    </div>
+
+    <div class="explanation">
+        <p><strong>Scenario 3: Direct Download (JavaScript Blob)</strong></p>
+        <p>For dynamically generated content or more complex scenarios, JavaScript can create a Blob and trigger a download. This also works reliably when initiated directly by a user click.</p>
+        <button id="jsBlobDownloadBtn">Download Text File (JS Blob)</button>
+    </div>
+
+    <script>
+        document.getElementById('delayedDownloadBtn').addEventListener('click', function() {
+            console.log('Attempting delayed download...');
+            // This download is intentionally delayed, which often leads to it being blocked by browsers
+            // because it's not a direct user gesture. This simulates a "silent failure".
+            setTimeout(() => {
+                const a = document.createElement('a');
+                a.href = 'data:text/plain;charset=utf-8,This%20is%20a%20file%20from%20a%20delayed%20download%20attempt.';
+                a.download = 'delayed_download_attempt.txt';
+                document.body.appendChild(a); // Append to DOM to ensure click works in some browsers
+                a.click(); // Programmatically click the link
+                document.body.removeChild(a); // Clean up
+                console.log('Delayed download attempt initiated. Check if it was blocked.');
+            }, 500); // 500ms delay
+        });
+
+        document.getElementById('jsBlobDownloadBtn').addEventListener('click', function() {
+            // This download is directly initiated by a user click, which is generally allowed.
+            const textContent = 'Hello from a dynamically generated JavaScript Blob!';
+            const blob = new Blob([textContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dynamic_js_blob_download.txt';
+            document.body.appendChild(a); // Required for Firefox and some other browsers
+            a.click(); // Programmatically click the link
+            document.body.removeChild(a); // Clean up the element
+            URL.revokeObjectURL(url); // Release the object URL
+            console.log('JS Blob download initiated.');
+        });
+    </script>
+</body>
+</html>
